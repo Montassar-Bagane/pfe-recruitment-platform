@@ -9,8 +9,8 @@
 
     <nav class="nav-links">
       <a routerLink="/home" routerLinkActive="active">Home</a>
-      <a href="#services">Services</a>
-      <a routerLink="/role">For Talent &amp; Teams</a>
+      <a href="/home#services" (click)="goToServices($event)">Services</a>
+      <a routerLink="/role" routerLinkActive="active">For Talent &amp; Teams</a>
     </nav>
 
     <div class="nav-actions">
