@@ -87,26 +87,38 @@
   background: #cbd5e1;
 }
 
+.hero-visual {
+  min-width: 0;
+  width: 100%;
+}
+
 .carousel-wrapper {
+  width: 100%;
+  max-width: 100%;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.2);
   border: 1px solid #e2e8f0;
 }
 
-::ng-deep .ant-carousel {
-  height: 400px !important;
+::ng-deep .hero-visual .ant-carousel,
+::ng-deep .hero-visual .slick-slider,
+::ng-deep .hero-visual .slick-list {
+  width: 100% !important;
+  height: 420px !important;
 }
 
 .slide-item {
   position: relative;
-  height: 400px;
+  width: 100%;
+  height: 420px;
 }
 
 .slide-item img {
   width: 100%;
-  height: 400px;
+  height: 420px;
   object-fit: cover;
+  display: block;
 }
 
 .slide-overlay {
