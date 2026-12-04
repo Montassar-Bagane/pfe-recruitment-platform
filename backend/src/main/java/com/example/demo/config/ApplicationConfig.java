@@ -72,7 +72,7 @@ public class ApplicationConfig
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toList());
-        config.setAllowedOrigins(origins);
+        config.setAllowedOriginPatterns(origins);
         
         config.setAllowedHeaders(Arrays.asList(
                 HttpHeaders.ORIGIN,
