@@ -16,6 +16,8 @@
   A modern, role-based recruitment and applicant tracking ecosystem designed to streamline candidate job hunting, recruiter talent pipeline management, and enterprise administrative oversight.
 </p>
 
+[🌐 Live Demo](https://recruiterhub-s79i.onrender.com) •
+[📚 Swagger API](https://recruiterhub-api.onrender.com/swagger-ui.html) •
 [Quick Start](#-quick-start-with-docker) •
 [System Architecture](#-system-architecture) •
 [Features](#-key-features-by-role) •
