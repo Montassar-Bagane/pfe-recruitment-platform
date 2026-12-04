@@ -46,6 +46,17 @@ public class ApplicationService
 
 	public Application addApplication(String description, MultipartFile cv, Long idcandidate, Long idjob) throws IOException 
 	{
+		if (description == null || description.trim().length() < 10) {
+			throw new IllegalArgumentException("Cover letter / description must be at least 10 characters.");
+		}
+		if (cv == null || cv.isEmpty()) {
+			throw new IllegalArgumentException("A PDF resume (CV) file is required.");
+		}
+		String originalFilename = cv.getOriginalFilename();
+		if (originalFilename == null || !originalFilename.toLowerCase().endsWith(".pdf")) {
+			throw new IllegalArgumentException("Only PDF files are accepted for resumes.");
+		}
+
 		Optional<User> user = userRep.findById(idcandidate);
 		Candidate candidate = (Candidate) user.orElseThrow(() -> new IllegalArgumentException("Candidate not found with id: " + idcandidate));
 		Job job = jobRep.findById(idjob).orElseThrow(() -> new IllegalArgumentException("Job not found with id: " + idjob));

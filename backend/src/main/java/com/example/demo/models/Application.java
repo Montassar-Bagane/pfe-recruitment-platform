@@ -1,5 +1,13 @@
 package com.example.demo.models;
 
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -18,18 +26,28 @@ import lombok.ToString;
 @Setter
 @ToString
 @Table(name = "applications")
+@SQLDelete(sql = "UPDATE applications SET deleted = true, deleted_at = NOW() WHERE id = ?")
+@SQLRestriction("deleted = false")
 public class Application 
 {	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
+	@Column(length = 2000)
 	private String description;
 	
 	private String cv;
 	
 	@Enumerated(EnumType.STRING)
 	private Status status=Status.IN_PROCESS;
+
+	@JsonIgnore
+	@Column(nullable = false, columnDefinition = "boolean default false")
+	private boolean deleted = false;
+
+	@JsonIgnore
+	private LocalDateTime deletedAt;
 	
 	@ManyToOne
     @JoinColumn(name = "candidate_id")

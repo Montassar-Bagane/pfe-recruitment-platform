@@ -1,53 +1,132 @@
 <app-header></app-header>
-<div style="padding-top: 80px;background-color:#efefef ">
-  <img src="assets/images/2.png" height="250px"/>
-  <section id="home">
-    <nz-carousel nzAutoPlay>
-      <div nz-carousel-content>
-        <img class="image-carousel" src="assets/images/pexels-sora-shimazaki-5673502.jpg" alt="Slide 1">
-        <h1>Your Career Path Starts Here</h1>
+
+<main class="landing-page">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="hero-badge">Enterprise Talent &amp; Recruitment Platform</span>
+      <h1>Connect Top Talent With <span>High-Impact</span> Teams</h1>
+      <p class="hero-subtitle">
+        Streamline your hiring pipeline from job discovery to PDF resume screening and real-time candidate tracking — all in one unified workspace.
+      </p>
+      <div class="hero-cta">
+        <button nz-button nzType="primary" nzSize="large" routerLink="/role">
+          Get Started Free
+          <i nz-icon nzType="arrow-right"></i>
+        </button>
+        <button nz-button nzType="default" nzSize="large" routerLink="/login">
+          Sign In to Portal
+        </button>
       </div>
-      <div nz-carousel-content>
-        <img class="image-carousel"  src="assets/images/pexels-photo-3184613.webp" alt="Slide 1">
-        <h1>Your Next Adventure Awaits</h1>
-      </div>
-      <div nz-carousel-content>
-        <img class="image-carousel"  src="assets/images/pexels-vlada-karpovich-4050315.jpg" alt="Slide 1">
-        <h1>Dream Jobs at Your Fingertips</h1>
-      </div>
-    </nz-carousel>
-  </section>
-  <div id="welcome" class="section">
-    <div class="WelcomeContainer">
-      <img src="assets/images/1.jpeg"/>
-      <div class="titleContainer">
-        <h1>Put your data under commercia control</h1>
-        <p>
-          -From Home or your office work wherever you are.
-        </p>
-        <p>
-          -Work safely and control the work of your
-          supplier and customer employees.
-        </p>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <strong>3 Roles</strong>
+          <span>Candidate, Recruiter &amp; Admin</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong>In-App PDF</strong>
+          <span>Zero-download CV Screening</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <strong>JWT Secured</strong>
+          <span>Role-Based Access Control</span>
+        </div>
       </div>
     </div>
-  </div>
-  <div id="services" class="section">
-    <h2>Our Services</h2>
-    <ul>
-      <li>
-        <img src="assets/images/pexels-goumbik-574071.jpg"/>
-        <p>Web Development</p>
-      </li>
-      <li>
-        <img src="assets/images/pexels-hangphe-4034204.jpg"/>
-        <p>Graphic Design</p>
-      </li>
-      <li>
-        <img src="assets/images/pexels-pixabay-265087.jpg"/>
-        <p>Digital Marketing</p>
-      </li>
-    </ul>
-  </div>
-</div>
+
+    <div class="hero-visual">
+      <div class="carousel-wrapper">
+        <nz-carousel nzAutoPlay>
+          <div nz-carousel-content class="slide-item">
+            <img src="assets/images/pexels-sora-shimazaki-5673502.jpg" alt="Your Career Path Starts Here">
+            <div class="slide-overlay">
+              <h3>Your Career Path Starts Here</h3>
+              <p>Discover curated full-time, hybrid, and remote roles.</p>
+            </div>
+          </div>
+          <div nz-carousel-content class="slide-item">
+            <img src="assets/images/pexels-photo-3184613.webp" alt="Collaborate and Hire Faster">
+            <div class="slide-overlay">
+              <h3>Hire Smarter &amp; Faster</h3>
+              <p>Review applications and screen PDF resumes in seconds.</p>
+            </div>
+          </div>
+          <div nz-carousel-content class="slide-item">
+            <img src="assets/images/pexels-vlada-karpovich-4050315.jpg" alt="Dream Jobs at Your Fingertips">
+            <div class="slide-overlay">
+              <h3>Dream Jobs at Your Fingertips</h3>
+              <p>Track every application status in real time.</p>
+            </div>
+          </div>
+        </nz-carousel>
+      </div>
+    </div>
+  </section>
+
+  <!-- Value Proposition Section -->
+  <section class="about-section">
+    <div class="about-card">
+      <div class="about-image">
+        <img src="assets/images/1.jpeg" alt="Modern Recruitment Workspace">
+      </div>
+      <div class="about-text">
+        <span class="section-tag">Why RecruiterHub</span>
+        <h2>Built for Modern Hiring Workflows</h2>
+        <p>
+          Whether you are a candidate showcasing your skills and experiences, or a recruiter managing multiple job pipelines, RecruiterHub eliminates friction at every step.
+        </p>
+        <ul class="feature-list">
+          <li><i nz-icon nzType="check-circle" nzTheme="twotone"></i> Work securely from anywhere with stateless JWT authentication</li>
+          <li><i nz-icon nzType="check-circle" nzTheme="twotone"></i> Instant status updates: In Process, Accepted, or Refused</li>
+          <li><i nz-icon nzType="check-circle" nzTheme="twotone"></i> Soft-delete data protection keeps audit trails intact</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="services-section">
+    <div class="section-header">
+      <span class="section-tag">Specialties</span>
+      <h2>In-Demand Domains</h2>
+      <p>Explore opportunities and talent across core technology &amp; digital disciplines.</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-img-wrap">
+          <img src="assets/images/pexels-goumbik-574071.jpg" alt="Web Development">
+        </div>
+        <div class="service-body">
+          <h3>Web &amp; Full-Stack Engineering</h3>
+          <p>Spring Boot, Angular, TypeScript, Cloud DevOps, and scalable enterprise APIs.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-img-wrap">
+          <img src="assets/images/pexels-hangphe-4034204.jpg" alt="Graphic Design">
+        </div>
+        <div class="service-body">
+          <h3>Product &amp; UI/UX Design</h3>
+          <p>Design systems, interactive prototyping, brand identity, and user research.</p>
+        </div>
+      </div>
+
+      <div class="service-card">
+        <div class="service-img-wrap">
+          <img src="assets/images/pexels-pixabay-265087.jpg" alt="Digital Marketing">
+        </div>
+        <div class="service-body">
+          <h3>Digital Growth &amp; Analytics</h3>
+          <p>Performance marketing, SEO strategy, product analytics, and campaign optimization.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
 <app-footer></app-footer>

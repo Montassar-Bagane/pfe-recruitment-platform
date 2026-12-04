@@ -9,64 +9,102 @@ import { ApplicationControllerService, JobControllerService } from 'src/app/serv
   styleUrls: ['./offer.component.css']
 })
 export class OfferComponent implements OnInit {
-
-  authority=localStorage.getItem('authority');
-  
-  searchtext: any;
-  jobListings!: Job[];
+  authority = localStorage.getItem('authority');
+  searchtext: any = '';
+  jobListings: Job[] = [];
   drawerVisible = false;
   selectedJob: any;
   message: string = '';
   uploadedCV: File | null = null;
+  formError: string = '';
+  formSuccess: string = '';
+  isSubmitting = false;
 
-  constructor(private jobService: JobControllerService, private applicationService: ApplicationControllerService) { }
+  constructor(
+    private jobService: JobControllerService,
+    private applicationService: ApplicationControllerService
+  ) {}
 
   ngOnInit(): void {
     this.jobService.getAllJobs().subscribe(jobs => {
-      this.jobListings = jobs;
+      this.jobListings = jobs || [];
     });
-    //console.log(this.uploadedCV)
   }
 
   cancelFileSelection(): void {
-    this.uploadedCV=null
+    this.uploadedCV = null;
   }
 
-  openDrawer(job: any) {
+  openDrawer(job: any): void {
     this.selectedJob = job;
+    this.formError = '';
+    this.formSuccess = '';
     this.drawerVisible = true;
   }
 
-  closeDrawer() {
+  closeDrawer(): void {
     this.drawerVisible = false;
     this.selectedJob = null;
+    this.formError = '';
   }
 
-  onFileChange(event: any) {
-    this.uploadedCV = event.target.files[0];
+  onFileChange(event: any): void {
+    this.formError = '';
+    const file: File = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      this.formError = 'Only PDF files are accepted for your CV.';
+      this.uploadedCV = null;
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      this.formError = 'CV file size must not exceed 10 MB.';
+      this.uploadedCV = null;
+      return;
+    }
+    this.uploadedCV = file;
   }
 
-  submitApplication() {
+  submitApplication(): void {
+    this.formError = '';
+    this.formSuccess = '';
+
+    if (!this.message || this.message.trim().length < 10) {
+      this.formError = 'Please write a cover letter of at least 10 characters.';
+      return;
+    }
+    if (!this.uploadedCV) {
+      this.formError = 'Please upload your CV (PDF format).';
+      return;
+    }
+
+    this.isSubmitting = true;
     const requestBody: AddApplication$Params = {
-      description: this.message,
+      description: this.message.trim(),
       idcandidate: localStorage.getItem('id') as unknown as number,
       idjob: this.selectedJob.id,
       body: {
-        'file': this.uploadedCV as File
+        file: this.uploadedCV as File
       }
-    }
+    };
+
     this.applicationService.addApplication(requestBody).subscribe({
       next: () => {
-        this.closeDrawer();
+        this.isSubmitting = false;
         this.message = '';
         this.uploadedCV = null;
-        alert("Application submitted successfully!");
+        this.formSuccess = 'Application submitted successfully!';
+        setTimeout(() => {
+          this.closeDrawer();
+          this.formSuccess = '';
+        }, 1200);
       },
-      error: () => {
-        alert("Upload your CV!");
+      error: (err) => {
+        this.isSubmitting = false;
+        this.formError = err?.error?.message || 'Failed to submit application. Please check your CV and cover letter.';
       }
     });
-    //this.closeDrawer();
   }
-
 }

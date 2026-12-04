@@ -1,11 +1,16 @@
 package com.example.demo.models;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -21,6 +26,7 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -35,6 +41,8 @@ import lombok.experimental.SuperBuilder;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "USER_TYPE", discriminatorType = DiscriminatorType.STRING)
 @Table(name ="users")
+@SQLDelete(sql = "UPDATE users SET deleted = true, deleted_at = NOW() WHERE id = ?")
+@SQLRestriction("deleted = false")
 public class User implements UserDetails
 {	
 	/**
@@ -59,6 +67,14 @@ public class User implements UserDetails
 	
 	@Enumerated(EnumType.STRING)
 	private Role role;
+
+	@Builder.Default
+	@JsonIgnore
+	@Column(nullable = false, columnDefinition = "boolean default false")
+	private boolean deleted = false;
+
+	@JsonIgnore
+	private LocalDateTime deletedAt;
 	
 	@OneToOne(mappedBy = "user")
 	private ForgotPassword forgotPassword;
@@ -95,6 +111,6 @@ public class User implements UserDetails
 
 	@Override
 	public boolean isEnabled() {
-		return true;
+		return !deleted;
 	}
 }

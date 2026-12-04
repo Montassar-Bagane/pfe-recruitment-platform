@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Job } from 'src/app/services/models';
 import { JobControllerService } from 'src/app/services/services';
@@ -10,53 +10,59 @@ import { JobControllerService } from 'src/app/services/services';
   styleUrls: ['./add-offer.component.css']
 })
 export class AddOfferComponent implements OnInit {
+  isSubmitting = false;
+  errorMessage = '';
 
   myForm = this.fb.group({
-    name: ['', Validators.required],
-    title: ['', Validators.required],
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    title: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     type: ['', Validators.required],
-    salary: ['', [Validators.required, Validators.min(0)]],
-    unit: ['', Validators.required],
-    timeType: ['', Validators.required],
-    description: ['', Validators.required]
+    salary: [null, [Validators.required, Validators.min(1)]],
+    unit: ['USD', [Validators.required, Validators.maxLength(20)]],
+    timeType: ['year', Validators.required],
+    description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]]
   });
 
-  constructor(private fb: FormBuilder, private jobService: JobControllerService, private route: Router) { }
+  constructor(
+    private fb: FormBuilder,
+    private jobService: JobControllerService,
+    private route: Router
+  ) {}
 
-  ngOnInit(): void {
-
-  }
+  ngOnInit(): void {}
 
   onSubmit(): void {
+    this.errorMessage = '';
     if (this.myForm.valid) {
-      let job: Job = {
-        company: this.myForm.value.name,
-        title: this.myForm.value.title,
+      this.isSubmitting = true;
+      const job: Job = {
+        company: this.myForm.value.name.trim(),
+        title: this.myForm.value.title.trim(),
         type: this.myForm.value.type,
-        salary: this.myForm.value.salary,
-        unit: this.myForm.value.unit,
+        salary: String(this.myForm.value.salary),
+        unit: this.myForm.value.unit.trim(),
         timeType: this.myForm.value.timeType,
-        description: this.myForm.value.description
+        description: this.myForm.value.description.trim()
       };
       this.jobService.addJob({
-        'idrecruiter': localStorage.getItem('id') as unknown as number,
+        idrecruiter: localStorage.getItem('id') as unknown as number,
         body: job
       }).subscribe({
         next: () => {
+          this.isSubmitting = false;
           this.route.navigate(['/dashboard/my-offer']);
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          this.errorMessage = err?.error?.message || 'Failed to publish job offer. Please check your inputs.';
         }
-      })
-    }
-  }
-  getValidationStatus(controlName: string): string {
-    const control = this.myForm.get(controlName);
-    if (control?.touched && control.invalid) {
-      return 'error';
-    } else if (control?.touched && control.valid) {
-      return 'success';
+      });
     } else {
-      return '';
+      Object.values(this.myForm.controls).forEach(control => {
+        control.markAsDirty();
+        control.markAsTouched();
+        control.updateValueAndValidity({ onlySelf: true });
+      });
     }
   }
-
 }

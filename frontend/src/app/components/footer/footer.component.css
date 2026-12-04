@@ -1,30 +1,69 @@
-.footer-content {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  background-color: black;
-  color: white;
+.site-footer {
+  background-color: #0f172a;
+  color: #cbd5e1;
+  padding: 48px 24px 24px;
 }
-.footer-section {
-  flex: 1;
-  margin: 10px;
-  background-color: black;
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #1e293b;
 }
-a{
-  color: #1890ff;
-  background-color: #001529;
+
+.footer-brand h3 {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 12px;
 }
-nz-card {
-  background-color: transparent;
-  text-align: center}
-nz-card p {
-  color: white; /* White title color */
+
+.footer-brand h3 span {
+  color: #818cf8;
 }
-/* Social media link styling */
-.footer-section a {
-  margin-right: 10px;
-  color: white;
+
+.footer-brand p {
+  color: #94a3b8;
+  max-width: 380px;
+  line-height: 1.6;
+  margin: 0;
 }
-.socialIcon{
-  font-size: 30px;
+
+.footer-col h4 {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.footer-col p,
+.footer-col a {
+  display: block;
+  color: #94a3b8;
+  font-size: 14px;
+  margin-bottom: 8px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-col a:hover {
+  color: #ffffff;
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+
+@media screen and (max-width: 768px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }

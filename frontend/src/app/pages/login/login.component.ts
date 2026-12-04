@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {Router} from "@angular/router";
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthenticationRequest } from 'src/app/services/models';
 import { AuthenticationControllerService } from 'src/app/services/services';
 
@@ -10,33 +10,54 @@ import { AuthenticationControllerService } from 'src/app/services/services';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent implements OnInit {
-  constructor(public fb: FormBuilder, public router:Router, public authService:AuthenticationControllerService) { }
-  validateForm: FormGroup= this.fb.group({
-    userName: ['', [Validators.required]],
-    password: ['', [Validators.required]],
+  isLoading = false;
+  errorMessage = '';
+
+  validateForm: FormGroup = this.fb.group({
+    userName: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
     remember: [true]
   });
-  ngOnInit(): void {
+
+  constructor(
+    public fb: FormBuilder,
+    public router: Router,
+    public authService: AuthenticationControllerService
+  ) {}
+
+  ngOnInit(): void {}
+
+  fillDemo(email: string, password: string): void {
+    this.errorMessage = '';
+    this.validateForm.patchValue({
+      userName: email,
+      password: password
+    });
   }
+
   submitForm(): void {
+    this.errorMessage = '';
     if (this.validateForm.valid) {
-      let authReq: AuthenticationRequest = {
-        email: this.validateForm.value.userName,
+      this.isLoading = true;
+      const authReq: AuthenticationRequest = {
+        email: this.validateForm.value.userName.trim(),
         password: this.validateForm.value.password
-      }
+      };
       this.authService.authenticate({
         body: authReq
       }).subscribe({
         next: (res) => {
+          this.isLoading = false;
           localStorage.setItem('token', res.token as string);
           localStorage.setItem('id', res.id as unknown as string);
           localStorage.setItem('authority', res.authority as string);
-          this.router.navigate(['/dashboard/home'])
+          this.router.navigate(['/dashboard/home']);
         },
-        error: () => {
-          alert('Invalid email or password');
+        error: (err) => {
+          this.isLoading = false;
+          this.errorMessage = err?.error?.message || 'Invalid email or password. Please try again.';
         }
-      })
+      });
     } else {
       Object.values(this.validateForm.controls).forEach(control => {
         if (control.invalid) {
@@ -46,5 +67,4 @@ export class LoginComponent implements OnInit {
       });
     }
   }
-
 }

@@ -1,90 +1,209 @@
-h1{
-  color: #1890ff;
-  margin-bottom: 10px;
-  margin-left: 10px;;
-}
-.container{
-  flex-direction: row;
-  flex-wrap: wrap;
+.board-header {
   display: flex;
-  width: 100%;
-  margin: 0 auto;
-}
-.job-card {
-  margin-bottom: 20px;
-  margin-inline: 10px;
-  cursor: pointer;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
 }
 
-.job-card nz-card {
-  border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s;
-  max-width: 400px;
+.board-header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 4px;
 }
 
-.job-card nz-card:hover {
-  transform: translateY(-5px);
-}
-
-.job-card p {
-  margin: 5px 0;
+.board-header p {
+  color: #64748b;
+  margin: 0;
   font-size: 14px;
 }
 
-.job-card p strong {
-  font-weight: 600;
+.search-box {
+  width: 340px;
+  max-width: 100%;
 }
 
-.job-card nz-card .ant-card-head-title {
+.jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.job-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.job-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: #4f46e5;
+}
+
+.job-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.company-badge {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4f46e5;
+}
+
+.type-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.salary-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.job-title {
   font-size: 18px;
   font-weight: 700;
-  color: #333;
+  margin: 0 0 8px;
+  color: #0f172a;
+}
+
+.job-desc {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0 0 18px;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.job-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.salary-text {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.apply-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4f46e5;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 64px 20px;
+  color: #64748b;
+}
+
+.empty-state i {
+  font-size: 42px;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+
+.drawer-meta {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.drawer-desc h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.drawer-desc p {
+  color: #475569;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.pdf-hint {
+  margin-left: 6px;
+  color: #ef4444;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .file-upload {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100px;
-  height: 100px;
-  border: 2px dashed #1890ff;
-  border-radius: 8px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 24px;
+  text-align: center;
+  background: #f8fafc;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.file-upload:hover {
+  border-color: #4f46e5;
+  background: #eef2ff;
 }
 
 .file-upload-label {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
+  gap: 6px;
   cursor: pointer;
+  color: #475569;
+  font-weight: 600;
 }
 
-.plus-icon {
-  font-size: 30px;
-  color: #1890ff;
+.upload-icon {
+  font-size: 28px;
+  color: #4f46e5;
 }
 
-.file-upload:hover {
-  border-color: #40a9ff;
+.uploaded-file-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
 }
 
-@media (max-width: 768px) {
-  .job-card {
-    margin-bottom: 15px;
-    margin-inline: 0;
+.pdf-icon {
+  font-size: 22px;
+}
 
-  }
-  .job-card nz-card {
-    padding: 10px;
-  }
-  .job-card p {
-    font-size: 12px;
-  }
-  .job-card nz-card .ant-card-head-title {
-    font-size: 16px;
-  }
+.file-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

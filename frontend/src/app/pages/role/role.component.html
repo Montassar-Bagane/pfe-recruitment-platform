@@ -1,20 +1,34 @@
 <app-header></app-header>
-<div class="container">
-  <div>
-    <nz-card routerLink="/candidate-register" nzHoverable style="width:300px" [nzCover]="coverTemplate1">
-      <nz-card-meta nzTitle="Candidate" nzDescription="Consult job offer"></nz-card-meta>
-    </nz-card>
-    <ng-template #coverTemplate1>
-      <img alt="example" src="assets/images/recruiter_image.jpeg" />
-    </ng-template>
+<div class="role-page">
+  <div class="role-header">
+    <h1>Join RecruiterHub</h1>
+    <p>Select how you would like to use the platform</p>
   </div>
-  <div>
-    <nz-card routerLink="/register" nzHoverable style="width:300px" [nzCover]="coverTemplate">
-      <nz-card-meta nzTitle="Recruiter" nzDescription="Distribute your offers"></nz-card-meta>
-    </nz-card>
-    <ng-template #coverTemplate>
-      <img alt="example" src="assets/images/entreprise.png" />
-    </ng-template>
+
+  <div class="role-grid">
+    <div class="role-card" routerLink="/candidate-register">
+      <div class="role-img">
+        <img alt="Candidate" src="assets/images/recruiter_image.jpeg" />
+      </div>
+      <div class="role-body">
+        <span class="role-badge">For Job Seekers</span>
+        <h2>I'm a Candidate</h2>
+        <p>Browse curated job offers, showcase your skills &amp; experiences, and submit PDF resumes in one click.</p>
+        <button nz-button nzType="primary" nzBlock>Continue as Candidate</button>
+      </div>
+    </div>
+
+    <div class="role-card" routerLink="/register">
+      <div class="role-img">
+        <img alt="Recruiter" src="assets/images/entreprise.png" />
+      </div>
+      <div class="role-body">
+        <span class="role-badge recruiter">For Hiring Teams</span>
+        <h2>I'm a Recruiter</h2>
+        <p>Publish job openings, manage your applicant pipeline, and review candidate CVs directly in-app.</p>
+        <button nz-button nzType="primary" nzBlock>Continue as Recruiter</button>
+      </div>
+    </div>
   </div>
 </div>
 <app-footer></app-footer>

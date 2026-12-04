@@ -30,6 +30,16 @@ export class CondidatRegisterComponent implements OnInit {
   }
 
   next(): void {
+    if (this.current === 0 && !this.validateForm.valid) {
+      Object.values(this.validateForm.controls).forEach(control => {
+        if (control.invalid) {
+          control.markAsDirty();
+          control.markAsTouched();
+          control.updateValueAndValidity({ onlySelf: true });
+        }
+      });
+      return;
+    }
     this.current += 1;
     this.changeContent();
   }
@@ -83,11 +93,11 @@ export class CondidatRegisterComponent implements OnInit {
   }
 
   validateForm = this.fb.group({
-    firstName: ['', [Validators.required]],
-    lastName: ['', [Validators.required]],
+    firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
+    lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required]],
-    phoneNumber: ['', [Validators.required]]
+    password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100)]],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^[+]?[0-9\s\-()]{7,20}$/)]]
   });
 
   changeContent(): void {
@@ -151,9 +161,9 @@ export class CondidatRegisterComponent implements OnInit {
   }
 
   handleKeyUp(event: KeyboardEvent) {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && this.inputContent && this.inputContent.trim().length > 0) {
       const newSkill: Skill = {
-        name: this.inputContent
+        name: this.inputContent.trim()
       };
       this.contentArray.push(newSkill);
       this.inputContent = ''; // Clear the input field

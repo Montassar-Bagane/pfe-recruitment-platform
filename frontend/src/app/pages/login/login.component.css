@@ -1,47 +1,87 @@
-.login-form {
-  max-width: 300px;
+.auth-page {
+  min-height: calc(100vh - 72px);
+  padding: 108px 20px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
 }
 
-.login-form-margin {
-  margin-bottom: 16px;
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.12);
 }
 
-.login-form-forgot {
-  float: right;
+.auth-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-header h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.auth-header p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+.auth-alert {
+  margin-bottom: 18px;
+  border-radius: 8px;
+}
+
+.forgot-link {
+  text-align: right;
+  margin-top: 6px;
+  font-size: 13px;
 }
 
 .login-form-button {
   width: 100%;
-  margin-top: 10px;
+  height: 44px;
+  margin-top: 8px;
 }
 
-.container{
-  width: 100vw;
-  height: 75vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #efefef;
+.auth-footer {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 14px;
+  color: #64748b;
 }
-.card {
-  width: 30%;
-  height: 60%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 10px 8px 8px 8px rgba(0,0,0,0.17);
-  background-color: rgba(255,255,255,0.5);
-  border-radius: 20px;
+
+.auth-footer a {
+  font-weight: 600;
 }
-.nz-form-item{
+
+.demo-box {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed #cbd5e1;
   text-align: center;
 }
 
-@media screen  and (max-width: 1024px){
-  .card {
-    width: 95%;
-    height: auto;
-    padding-block: 10px;
+.demo-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 10px;
+}
 
-  }
+.demo-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }

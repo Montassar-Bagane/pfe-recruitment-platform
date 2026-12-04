@@ -1,16 +1,16 @@
 package com.example.demo.controllers;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.models.ChangePassword;
 import com.example.demo.services.ForgotPasswordService;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/ForgotPassword")
@@ -32,7 +32,7 @@ public class ForgotPasswordController
 	}
 	
 	@PostMapping("/changePassword/{email}")
-	public void changePassword(@RequestBody ChangePassword changePassword, @PathVariable String email) 
+	public void changePassword(@Valid @RequestBody ChangePassword changePassword, @PathVariable String email) 
 	{	
 		forgotPasswordServ.changePassword(changePassword, email);
 	}

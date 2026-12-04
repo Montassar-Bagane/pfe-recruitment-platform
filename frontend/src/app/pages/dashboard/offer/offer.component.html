@@ -1,64 +1,129 @@
-<div style="width: 100%; display:flex; justify-content: space-between; margin-bottom: 10px; margin-top: 40px;">
+<div class="board-header">
+  <div>
+    <h1>Explore Job Opportunities</h1>
+    <p>Discover open positions and apply directly with your PDF resume</p>
+  </div>
 
-<h1>Offer List</h1>
-
-<div>
-<nz-input-group [nzSuffix]="suffixIconSearch">
-  <input type="text" [(ngModel)]="searchtext" nz-input placeholder="Search" />
-</nz-input-group>
-<ng-template #suffixIconSearch>
-  <span nz-icon nzType="search"></span>
-</ng-template>
-</div>
-</div>
-
-<div class="container">
-  <div *ngFor="let job of jobListings|filter:searchtext" class="job-card" (click)="openDrawer(job)">
-    <nz-card nzTitle="{{ job.company }}">
-      <p><strong>Title</strong> {{ job.title }}</p>
-      <p><strong>Type</strong> {{ job.type }}</p>
-      <p><strong>Salary</strong> {{ job.salary }} {{job.unit}}/{{job.timeType}}</p>
-      <p><strong>Description</strong> {{ job.description }}</p>
-    </nz-card>
+  <div class="search-box">
+    <nz-input-group [nzPrefix]="prefixIconSearch" nzSize="large">
+      <input type="text" [(ngModel)]="searchtext" nz-input placeholder="Search by title, company, or type..." />
+    </nz-input-group>
+    <ng-template #prefixIconSearch>
+      <span nz-icon nzType="search"></span>
+    </ng-template>
   </div>
 </div>
-<nz-drawer *ngIf="authority === 'CANDIDATE'" [(nzVisible)]="drawerVisible" [nzTitle]="selectedJob?.company" (nzOnClose)="closeDrawer()">
-  <div *nzDrawerContent>
-    <p><strong>Title</strong> {{ selectedJob?.title }}</p>
-    <p><strong>Type</strong> {{ selectedJob?.type }}</p>
-    <p><strong>Salary</strong> {{ selectedJob?.salary }} {{selectedJob?.unit}}/{{selectedJob?.timeType}}</p>
-    <p><strong>Description</strong> {{ selectedJob?.description }}</p>
+
+<nz-alert
+  *ngIf="formSuccess"
+  nzType="success"
+  [nzMessage]="formSuccess"
+  nzShowIcon
+  style="margin-bottom: 20px;">
+</nz-alert>
+
+<div class="jobs-grid" *ngIf="(jobListings | filter:searchtext)?.length; else emptyState">
+  <div *ngFor="let job of jobListings | filter:searchtext" class="job-card" (click)="openDrawer(job)">
+    <div class="job-card-top">
+      <span class="company-badge">{{ job.company }}</span>
+      <span class="type-pill">{{ job.type }}</span>
+    </div>
+
+    <h3 class="job-title">{{ job.title }}</h3>
+    <p class="job-desc">{{ job.description }}</p>
+
+    <div class="job-card-footer">
+      <span class="salary-text">
+        <strong>{{ job.salary }}</strong> {{ job.unit }}/{{ job.timeType }}
+      </span>
+      <span class="apply-link" *ngIf="authority === 'CANDIDATE'">
+        Apply Now <i nz-icon nzType="arrow-right"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+<ng-template #emptyState>
+  <div class="empty-state">
+    <i nz-icon nzType="inbox" nzTheme="outline"></i>
+    <h3>No matching job offers found</h3>
+    <p>Try adjusting your search keywords.</p>
+  </div>
+</ng-template>
+
+<nz-drawer
+  *ngIf="authority === 'CANDIDATE'"
+  [(nzVisible)]="drawerVisible"
+  [nzWidth]="460"
+  [nzTitle]="selectedJob?.title + ' — ' + selectedJob?.company"
+  (nzOnClose)="closeDrawer()">
+  <div *nzDrawerContent class="drawer-body">
+    <div class="drawer-meta">
+      <span class="type-pill">{{ selectedJob?.type }}</span>
+      <span class="salary-pill">{{ selectedJob?.salary }} {{ selectedJob?.unit }}/{{ selectedJob?.timeType }}</span>
+    </div>
+
+    <div class="drawer-desc">
+      <h4>About the Role</h4>
+      <p>{{ selectedJob?.description }}</p>
+    </div>
+
+    <nz-alert
+      *ngIf="formError"
+      nzType="error"
+      [nzMessage]="formError"
+      nzShowIcon
+      style="margin-bottom: 16px;">
+    </nz-alert>
+
+    <nz-alert
+      *ngIf="formSuccess"
+      nzType="success"
+      [nzMessage]="formSuccess"
+      nzShowIcon
+      style="margin-bottom: 16px;">
+    </nz-alert>
 
     <form nz-form (ngSubmit)="submitApplication()" nzLayout="vertical">
       <nz-form-item>
-        <nz-form-label [nzFor]="'message'">Cover Letter</nz-form-label>
+        <nz-form-label [nzFor]="'message'" nzRequired>Cover Letter</nz-form-label>
         <nz-form-control>
-          <textarea nz-input id="message" [(ngModel)]="message" name="message" required></textarea>
+          <textarea
+            nz-input
+            id="message"
+            [(ngModel)]="message"
+            name="message"
+            rows="4"
+            placeholder="Introduce yourself and explain why you're a great fit (min 10 characters)..."
+            required></textarea>
         </nz-form-control>
       </nz-form-item>
 
       <nz-form-item>
-        <nz-form-label [nzFor]="'cv'" nzRequired>Upload CV <span style="margin-left: 5px; color: red;">(PDF Only)</span> </nz-form-label>
+        <nz-form-label [nzFor]="'cv'" nzRequired>
+          Upload Resume <span class="pdf-hint">(PDF only, max 10MB)</span>
+        </nz-form-label>
         <nz-form-control>
           <div class="file-upload" *ngIf="uploadedCV === null">
             <label for="cv" class="file-upload-label">
-              <span class="plus-icon">+</span>
+              <i nz-icon nzType="cloud-upload" class="upload-icon"></i>
+              <span>Click to select PDF CV</span>
             </label>
-            <input type="file" accept="application/pdf" id="cv" (change)="onFileChange($event)" style="display: none;" required />
+            <input type="file" accept="application/pdf" id="cv" (change)="onFileChange($event)" style="display: none;" />
           </div>
-          <div *ngIf="uploadedCV !== null">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Icon_pdf_file.svg/1200px-Icon_pdf_file.svg.png" style="width: 30px; height: 50px; object-fit: contain;">
-            <div>{{ uploadedCV.name }}</div>
-            <button (click)="cancelFileSelection()">Cancel</button>
-            </div>
+          <div *ngIf="uploadedCV !== null" class="uploaded-file-card">
+            <i nz-icon nzType="file-pdf" nzTheme="twotone" class="pdf-icon"></i>
+            <span class="file-name">{{ uploadedCV.name }}</span>
+            <button type="button" nz-button nzType="text" nzDanger (click)="cancelFileSelection()">
+              <i nz-icon nzType="delete"></i>
+            </button>
+          </div>
         </nz-form-control>
       </nz-form-item>
 
-      <nz-form-item>
-        <nz-form-control>
-          <button type="submit" nz-button nzType="primary">Submit this offer</button>
-        </nz-form-control>
-      </nz-form-item>
+      <button type="submit" nz-button nzType="primary" nzBlock nzSize="large" [nzLoading]="isSubmitting">
+        Submit Application
+      </button>
     </form>
   </div>
 </nz-drawer>

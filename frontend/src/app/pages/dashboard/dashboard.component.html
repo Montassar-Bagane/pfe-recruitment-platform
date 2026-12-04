@@ -6,33 +6,33 @@
             [(nzCollapsed)]="isCollapsed"
             [nzTrigger]="null">
     <div class="sidebar-logo">
-      <a>
-        <img src="https://ng.ant.design/assets/img/logo.svg" alt="logo">
-        <h1>Find Job</h1>
+      <a routerLink="/dashboard/home">
+        <span class="logo-badge"><i nz-icon nzType="rocket" nzTheme="outline"></i></span>
+        <h1 *ngIf="!isCollapsed">Recruiter<span>Hub</span></h1>
       </a>
     </div>
     <ul nz-menu nzTheme="dark" nzMode="inline" [nzInlineCollapsed]="isCollapsed">
-      <li  nz-menu-item nzMatchRouter routerLink="/dashboard/home">
+      <li nz-menu-item nzMatchRouter routerLink="/dashboard/home">
         <i nz-icon nzType="home"></i>
-        <span>Home</span>
+        <span>Job Board</span>
       </li>
-      <li *ngIf="authority === 'RECRUITER' " nz-menu-item nzMatchRouter routerLink="/dashboard/my-offer">
+      <li *ngIf="authority === 'RECRUITER'" nz-menu-item nzMatchRouter routerLink="/dashboard/my-offer">
         <i nz-icon nzType="form"></i>
         <span>My Offers</span>
       </li>
-      <li *ngIf="authority === 'CANDIDATE' " nz-menu-item nzMatchRouter routerLink="/dashboard/submit-list">
+      <li *ngIf="authority === 'CANDIDATE'" nz-menu-item nzMatchRouter routerLink="/dashboard/submit-list">
         <i nz-icon nzType="audit"></i>
-        <span>My Posts</span>
+        <span>My Applications</span>
       </li>
       <li nz-menu-item nzMatchRouter routerLink="/dashboard/profile">
         <i nz-icon nzType="user"></i>
         <span>Profile</span>
       </li>
-      <li *ngIf="authority === 'RECRUITER' " nz-menu-item nzMatchRouter routerLink="/dashboard/add-offer">
+      <li *ngIf="authority === 'RECRUITER'" nz-menu-item nzMatchRouter routerLink="/dashboard/add-offer">
         <i nz-icon nzType="plus-circle"></i>
-        <span>Add Announce</span>
+        <span>Post a Job</span>
       </li>
-      <li *ngIf="authority === 'ADMIN' " nz-submenu nzOpen nzTitle="Admin" nzIcon="setting">
+      <li *ngIf="authority === 'ADMIN'" nz-submenu nzOpen nzTitle="Administration" nzIcon="setting">
         <ul>
           <li nz-menu-item nzMatchRouter>
             <a routerLink="/dashboard/admin-offer">Offer List</a>
@@ -43,10 +43,9 @@
           <li nz-menu-item nzMatchRouter>
             <a routerLink="/dashboard/admin-recruiter">Recruiter List</a>
           </li>
-
         </ul>
       </li>
-      <li nz-menu-item (click)="onLogout()" >
+      <li nz-menu-item (click)="onLogout()" class="logout-item">
         <i nz-icon nzType="logout"></i>
         <span>Log out</span>
       </li>
@@ -56,11 +55,11 @@
     <nz-header>
       <div class="app-header">
         <span class="header-trigger" (click)="isCollapsed = !isCollapsed">
-            <i class="trigger"
-               nz-icon
-               [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"
-            ></i>
+          <i class="trigger" nz-icon [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"></i>
         </span>
+        <div class="header-right">
+          <span class="authority-pill">{{ authority }}</span>
+        </div>
       </div>
     </nz-header>
     <nz-content>

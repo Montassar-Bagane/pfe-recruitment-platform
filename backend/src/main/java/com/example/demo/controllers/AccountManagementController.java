@@ -16,6 +16,7 @@ import com.example.demo.models.Recruiter;
 import com.example.demo.models.User;
 import com.example.demo.services.AccountManagementService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 
@@ -63,7 +64,7 @@ public class AccountManagementController
 	}
 	
 	@PostMapping("/updateUser/{id}")
-	public User updateUser(@PathVariable("id") Long id,@RequestBody  RegisterRequest request) 
+	public User updateUser(@PathVariable("id") Long id,@Valid @RequestBody  RegisterRequest request) 
 	{
 		return accountManagementServ.updateUser(id, request);
 	}

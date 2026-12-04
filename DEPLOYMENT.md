@@ -4,7 +4,7 @@ This guide details how to deploy the **RecruiterHub & Talent Management Platform
 
 ---
 
-## Architecture in Production
+## Architecture in Production1
 
 ```mermaid
 flowchart LR
@@ -22,11 +22,13 @@ flowchart LR
 [Railway.app](https://railway.app/) is ideal for full-stack Spring Boot + MySQL + Angular applications.
 
 ### 1. Database Setup
+
 1. Create a new Railway project.
 2. Click **+ New** > **Database** > **MySQL**.
 3. Note your connection credentials under the **Connect** tab (`MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`).
 
 ### 2. Backend Deployment
+
 1. Click **+ New** > **GitHub Repo** > Select your repository.
 2. Under service settings:
    - **Root Directory**: `/backend`
@@ -45,6 +47,7 @@ flowchart LR
 4. Generate a public domain (e.g., `https://backend-production-xyz.up.railway.app`).
 
 ### 3. Frontend Deployment
+
 1. Click **+ New** > **GitHub Repo** > Select your repository.
 2. Under service settings:
    - **Root Directory**: `/frontend`
@@ -99,8 +102,8 @@ The system will automatically initialize MySQL, run the Spring Boot API, seed th
 
 When the platform boots for the first time, the `DataSeeder` automatically populates the database with demo accounts:
 
-| Role | Email | Password | Features Accessible |
-|---|---|---|---|
-| **Admin** | `admin@recruiterhub.com` | `Admin123!` | User management, Candidate & Recruiter directory, Platform analytics |
+| Role          | Email                    | Password        | Features Accessible                                                                      |
+| ------------- | ------------------------ | --------------- | ---------------------------------------------------------------------------------------- |
+| **Admin**     | `admin@recruiterhub.com` | `Admin123!`     | User management, Candidate & Recruiter directory, Platform analytics                     |
 | **Recruiter** | `recruiter@techcorp.com` | `Recruiter123!` | Create job offers, Review applicant list, View candidate CVs, Accept/Reject applications |
-| **Candidate** | `candidate@example.com` | `Candidate123!` | Browse & filter jobs, Submit applications with PDF CV, Profile management |
+| **Candidate** | `candidate@example.com`  | `Candidate123!` | Browse & filter jobs, Submit applications with PDF CV, Profile management                |
