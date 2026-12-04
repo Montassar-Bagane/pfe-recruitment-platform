@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: ''
+  apiUrl: 'https://pfe-recruitment-platform-production.up.railway.app'
 };
