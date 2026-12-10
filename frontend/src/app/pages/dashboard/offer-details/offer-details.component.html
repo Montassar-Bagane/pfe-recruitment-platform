@@ -1,39 +1,108 @@
-<p *ngIf="job"><strong>Id</strong> {{ job.id }}</p>
-<p *ngIf="job"><strong>Title</strong> {{ job.title }}</p>
-<p *ngIf="job"><strong>Type</strong> {{ job.type }}</p>
-<p *ngIf="job"><strong>Salary</strong> {{ job.salary }}</p>
-<p *ngIf="job"><strong>Description</strong> {{ job.description }}</p>
-<h2>Application List</h2>
-<nz-table [nzBordered]="true"  [nzData]="listSbmits" [nzScroll]="{ x: '1000px', y: '40vh' }" #middleTable nzSize="middle">
+<div class="job-summary-card" *ngIf="job">
+  <div class="job-summary-top">
+    <div>
+      <span class="company-chip">{{ job.company }}</span>
+      <h1>{{ job.title }}</h1>
+    </div>
+    <div class="job-badges">
+      <span class="pill">{{ job.type }}</span>
+      <span class="pill salary">{{ job.salary }} {{ job.unit }}/{{ job.timeType }}</span>
+    </div>
+  </div>
+  <p class="job-summary-desc">{{ job.description }}</p>
+</div>
+
+<div class="section-title-row">
+  <h2>Applicant Pipeline ({{ listSbmits.length }})</h2>
+</div>
+
+<nz-table [nzBordered]="true" [nzData]="listSbmits" [nzScroll]="{ x: '1050px', y: '48vh' }" #middleTable nzSize="middle">
   <thead>
-  <tr>
-    <th nzWidth="">First Name</th>
-    <th nzWidth="">Last Name</th>
-    <th nzWidth="19%">Email</th>
-    <th nzWidth="">Phone</th>
-    <th nzWidth="30%">Cover Letter</th>
-    <th nzWidth="10%">Status</th>
-    <th nzWidth="5%">CV</th>
-    <th nzWidth="">Action</th>
-  </tr>
+    <tr>
+      <th>Candidate</th>
+      <th>Email</th>
+      <th>Phone</th>
+      <th nzWidth="24%">Cover Letter</th>
+      <th>Status</th>
+      <th>CV</th>
+      <th>AI Match</th>
+      <th>Action</th>
+    </tr>
   </thead>
   <tbody>
-  <tr *ngFor="let list of listSbmits">
-    <td>{{ list.firstname }}</td>
-    <td>{{ list.lastname }}</td>
-    <td>{{ list.email }}</td>
-    <td>{{ list.phone }}</td>
-    <td>{{ list.description }}</td>
-    <td>
-      <nz-alert *ngIf="list.status === 'ACCEPTED'" nzType="success" nzMessage="Accepted"></nz-alert>
-      <nz-alert *ngIf="list.status === 'IN_PROCESS'" nzType="info" nzMessage="In Process"></nz-alert>
-      <nz-alert *ngIf="list.status === 'REFUSED'" nzType="error" nzMessage="Refused"></nz-alert>
-    </td>
-    <td><a [routerLink]="['/dashboard/cv-details', list.id]">CV</a></td>
-    <td>
-      <button nz-button nzType="primary" style="margin-bottom: 3px;" (click)="showConfirm(list.id!)" >Accept</button>
-      <button nz-button nzType="primary" (click)="showConfirm1(list.id!)" nzDanger>Refuse</button>
-    </td>
-  </tr>
+    <tr *ngFor="let list of listSbmits">
+      <td><strong>{{ list.firstname }} {{ list.lastname }}</strong></td>
+      <td>{{ list.email }}</td>
+      <td>{{ list.phone }}</td>
+      <td>{{ list.description }}</td>
+      <td>
+        <nz-alert *ngIf="list.status === 'ACCEPTED'" nzType="success" nzMessage="Accepted"></nz-alert>
+        <nz-alert *ngIf="list.status === 'IN_PROCESS'" nzType="info" nzMessage="In Process"></nz-alert>
+        <nz-alert *ngIf="list.status === 'REFUSED'" nzType="error" nzMessage="Refused"></nz-alert>
+      </td>
+      <td>
+        <a nz-button nzType="link" [routerLink]="['/dashboard/cv-details', list.id]">
+          <i nz-icon nzType="file-pdf"></i> View CV
+        </a>
+      </td>
+      <td>
+        <button nz-button nzType="default" class="ai-btn" (click)="analyzeCandidate(list)">
+          <i nz-icon nzType="thunderbolt"></i> Analyze CV
+        </button>
+      </td>
+      <td>
+        <div class="action-btns">
+          <button nz-button nzType="primary" nzSize="small" (click)="showConfirm(list.id!)">Accept</button>
+          <button nz-button nzType="primary" nzSize="small" (click)="showConfirm1(list.id!)" nzDanger>Refuse</button>
+        </div>
+      </td>
+    </tr>
   </tbody>
 </nz-table>
+
+<nz-modal
+  [(nzVisible)]="aiModalVisible"
+  [nzTitle]="'AI Resume Match — ' + selectedCandidateName"
+  [nzFooter]="null"
+  [nzWidth]="560"
+  (nzOnCancel)="closeAiModal()">
+  <ng-container *nzModalContent>
+    <div *ngIf="aiLoading" class="ai-loading">
+      <i nz-icon nzType="loading" nzSpin style="font-size: 28px; color: #4f46e5;"></i>
+      <p>Extracting PDF resume and analyzing job alignment...</p>
+    </div>
+
+    <nz-alert *ngIf="aiError" nzType="error" [nzMessage]="aiError" nzShowIcon></nz-alert>
+
+    <div *ngIf="!aiLoading && aiResult" class="ai-result-box">
+      <div class="score-header">
+        <div class="score-circle"
+             [class.high]="aiResult.score >= 75"
+             [class.medium]="aiResult.score >= 50 && aiResult.score < 75"
+             [class.low]="aiResult.score < 50">
+          <span>{{ aiResult.score }}%</span>
+        </div>
+        <div class="score-meta">
+          <h3>{{ aiResult.matchLevel }}</h3>
+          <span class="engine-badge">Powered by {{ aiResult.engine }}</span>
+        </div>
+      </div>
+
+      <p class="ai-summary">{{ aiResult.summary }}</p>
+
+      <div class="skills-group" *ngIf="aiResult.matchedSkills?.length">
+        <h4>Matched Skills</h4>
+        <div class="skill-pills">
+          <span class="skill-pill matched" *ngFor="let s of aiResult.matchedSkills">{{ s }}</span>
+        </div>
+      </div>
+
+      <div class="skills-group" *ngIf="aiResult.missingSkills?.length">
+        <h4>Missing / Unverified Skills</h4>
+        <div class="skill-pills">
+          <span class="skill-pill missing" *ngFor="let s of aiResult.missingSkills">{{ s }}</span>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>

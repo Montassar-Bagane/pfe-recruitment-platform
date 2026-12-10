@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { AddApplication$Params } from 'src/app/services/fn/application-controller/add-application';
 import { Job } from 'src/app/services/models';
 import { ApplicationControllerService, JobControllerService } from 'src/app/services/services';
+import { AiMatchingService, ResumeMatchResult } from 'src/app/services/ai-matching.service';
 
 @Component({
   selector: 'app-offer',
@@ -19,10 +20,13 @@ export class OfferComponent implements OnInit {
   formError: string = '';
   formSuccess: string = '';
   isSubmitting = false;
+  aiLoading = false;
+  aiResult: ResumeMatchResult | null = null;
 
   constructor(
     private jobService: JobControllerService,
-    private applicationService: ApplicationControllerService
+    private applicationService: ApplicationControllerService,
+    private aiMatchingService: AiMatchingService
   ) {}
 
   ngOnInit(): void {
@@ -33,12 +37,14 @@ export class OfferComponent implements OnInit {
 
   cancelFileSelection(): void {
     this.uploadedCV = null;
+    this.aiResult = null;
   }
 
   openDrawer(job: any): void {
     this.selectedJob = job;
     this.formError = '';
     this.formSuccess = '';
+    this.aiResult = null;
     this.drawerVisible = true;
   }
 
@@ -46,6 +52,27 @@ export class OfferComponent implements OnInit {
     this.drawerVisible = false;
     this.selectedJob = null;
     this.formError = '';
+    this.aiResult = null;
+  }
+
+  checkAiFit(): void {
+    if (!this.uploadedCV || !this.selectedJob?.id) {
+      this.formError = 'Please upload your PDF resume first to run AI Fit Check.';
+      return;
+    }
+    this.formError = '';
+    this.aiLoading = true;
+    this.aiResult = null;
+    this.aiMatchingService.matchUploadedCvToJob(this.selectedJob.id, this.uploadedCV, this.message).subscribe({
+      next: (res) => {
+        this.aiLoading = false;
+        this.aiResult = res;
+      },
+      error: (err) => {
+        this.aiLoading = false;
+        this.formError = err?.error?.message || 'Could not analyze PDF resume.';
+      }
+    });
   }
 
   onFileChange(event: any): void {

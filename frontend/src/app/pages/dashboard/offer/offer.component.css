@@ -207,3 +207,65 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.ai-fit-btn {
+  margin-top: 10px;
+  border-color: #c7d2fe !important;
+  color: #4f46e5 !important;
+  background: #eef2ff !important;
+}
+
+.ai-fit-card {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.ai-fit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.ai-fit-score {
+  font-weight: 800;
+  font-size: 14px;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.ai-fit-score.high { background: #ecfdf5; color: #059669; }
+.ai-fit-score.medium { background: #fffbeb; color: #d97706; }
+.ai-fit-score.low { background: #fef2f2; color: #dc2626; }
+
+.ai-fit-level {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.ai-fit-summary {
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.ai-fit-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fit-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.fit-pill.matched { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+.fit-pill.missing { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }

@@ -118,6 +118,37 @@
               <i nz-icon nzType="delete"></i>
             </button>
           </div>
+
+          <button
+            *ngIf="uploadedCV !== null"
+            type="button"
+            nz-button
+            nzType="default"
+            nzBlock
+            class="ai-fit-btn"
+            [nzLoading]="aiLoading"
+            (click)="checkAiFit()">
+            <i nz-icon nzType="thunderbolt"></i> Check AI Resume Fit
+          </button>
+
+          <div *ngIf="aiResult" class="ai-fit-card">
+            <div class="ai-fit-top">
+              <span class="ai-fit-score"
+                    [class.high]="aiResult.score >= 75"
+                    [class.medium]="aiResult.score >= 50 && aiResult.score < 75"
+                    [class.low]="aiResult.score < 50">
+                {{ aiResult.score }}% Match
+              </span>
+              <span class="ai-fit-level">{{ aiResult.matchLevel }}</span>
+            </div>
+            <p class="ai-fit-summary">{{ aiResult.summary }}</p>
+            <div class="ai-fit-pills" *ngIf="aiResult.matchedSkills?.length">
+              <span class="fit-pill matched" *ngFor="let s of aiResult.matchedSkills">{{ s }}</span>
+            </div>
+            <div class="ai-fit-pills" *ngIf="aiResult.missingSkills?.length" style="margin-top: 6px;">
+              <span class="fit-pill missing" *ngFor="let s of aiResult.missingSkills">Missing: {{ s }}</span>
+            </div>
+          </div>
         </nz-form-control>
       </nz-form-item>
 
