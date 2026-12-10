@@ -59,7 +59,7 @@ public class Job
 	private String timeType;
 
 	@NotBlank(message = "Job description is required")
-	@Size(min = 10, max = 2000, message = "Description must be between 10 and 2000 characters")
+	@Size(min = 20, max = 2000, message = "Description must be between 20 and 2000 characters")
 	@Column(length = 2000)
 	private String description;
 

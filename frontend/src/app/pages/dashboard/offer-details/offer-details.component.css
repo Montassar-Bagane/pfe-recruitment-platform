@@ -64,7 +64,18 @@
 
 .action-btns {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.nowrap-btn {
+  white-space: nowrap;
+}
+
+.break-cell {
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .ai-btn {

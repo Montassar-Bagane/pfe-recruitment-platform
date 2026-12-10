@@ -83,10 +83,10 @@
       <nz-form-item>
         <nz-form-label [nzFor]="'description'" nzRequired>Job Description</nz-form-label>
         <nz-form-control [nzErrorTip]="descErr">
-          <textarea nz-input formControlName="description" id="description" rows="5" placeholder="Describe responsibilities, required skills, and benefits (min 10 characters)..."></textarea>
+          <textarea nz-input formControlName="description" id="description" rows="5" placeholder="Describe responsibilities, required skills, and benefits (min 20 characters)..."></textarea>
           <ng-template #descErr let-control>
             <ng-container *ngIf="control.hasError('required')">Job description is required.</ng-container>
-            <ng-container *ngIf="control.hasError('minlength')">Description must be at least 10 characters.</ng-container>
+            <ng-container *ngIf="control.hasError('minlength')">Description must be at least 20 characters.</ng-container>
           </ng-template>
         </nz-form-control>
       </nz-form-item>

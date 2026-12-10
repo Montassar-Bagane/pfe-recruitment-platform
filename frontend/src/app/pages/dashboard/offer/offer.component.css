@@ -26,11 +26,13 @@
 
 .jobs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 20px;
+  width: 100%;
 }
 
 .job-card {
+  width: 100%;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
@@ -91,6 +93,7 @@
   color: #64748b;
   font-size: 14px;
   line-height: 1.55;
+  min-height: 66px;
   margin: 0 0 18px;
   flex: 1;
   display: -webkit-box;

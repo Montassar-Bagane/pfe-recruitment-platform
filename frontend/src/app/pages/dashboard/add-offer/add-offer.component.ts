@@ -20,7 +20,7 @@ export class AddOfferComponent implements OnInit {
     salary: [null, [Validators.required, Validators.min(1)]],
     unit: ['USD', [Validators.required, Validators.maxLength(20)]],
     timeType: ['year', Validators.required],
-    description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]]
+    description: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]]
   });
 
   constructor(
