@@ -123,4 +123,10 @@ public class AccountManagementService
 			userRep.delete(user);
 		}
 	}
+
+	public String restoreDemoData() {
+		int restoredUsers = userRep.restoreDemoUsers();
+		int restoredJobs = jobRep.restoreDemoJobs();
+		return "Restored " + restoredUsers + " demo user(s) and " + restoredJobs + " demo job(s).";
+	}
 }

@@ -29,5 +29,10 @@ public interface IUserRepository extends JpaRepository<User, Long>
 	@Modifying
 	@Query("UPDATE User u SET u.password = ?2 WHERE u.email = ?1")
 	void updatePassword(String email, String password);
+
+	@Transactional
+	@Modifying
+	@Query(value = "UPDATE users SET deleted = false, deleted_at = NULL WHERE email IN ('admin@recruiterhub.com', 'recruiter@techcorp.com', 'candidate@example.com')", nativeQuery = true)
+	int restoreDemoUsers();
 	
 }

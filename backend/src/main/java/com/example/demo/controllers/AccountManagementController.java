@@ -74,4 +74,10 @@ public class AccountManagementController
 	{
 		accountManagementServ.deleteUser(id);
 	}
+
+	@PostMapping("/restoreDemoData")
+	public String restoreDemoData()
+	{
+		return accountManagementServ.restoreDemoData();
+	}
 }
