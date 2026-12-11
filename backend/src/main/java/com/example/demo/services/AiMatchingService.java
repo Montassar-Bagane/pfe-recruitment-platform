@@ -93,9 +93,15 @@ public class AiMatchingService {
         byte[] pdfBytes = applicationService.getCV(applicationId);
         String cvText = extractPdfText(pdfBytes);
 
+        byte[] coverLetterBytes = applicationService.getCoverLetter(applicationId);
+        String coverLetterText = extractPdfText(coverLetterBytes);
+
         StringBuilder candidateProfile = new StringBuilder(cvText);
+        if (!coverLetterText.isBlank()) {
+            candidateProfile.append("\nCover Letter PDF:\n").append(coverLetterText);
+        }
         if (application.getDescription() != null) {
-            candidateProfile.append("\nCover Letter: ").append(application.getDescription());
+            candidateProfile.append("\nCover Letter Note: ").append(application.getDescription());
         }
         if (application.getCandidate() != null) {
             List<Skill> skills = skillRep.findByCandidateId(application.getCandidate().getId());
@@ -105,7 +111,7 @@ public class AiMatchingService {
             }
         }
 
-        return evaluateMatch(job, candidateProfile.toString());
+        return evaluateMatch(job, candidateProfile.toString(), cvText);
     }
 
     public ResumeMatchResult matchUploadedCvToJob(Long jobId, MultipartFile cvFile, String coverLetter) throws IOException {
@@ -121,7 +127,7 @@ public class AiMatchingService {
             candidateText.append("\nCover Letter: ").append(coverLetter);
         }
 
-        return evaluateMatch(job, candidateText.toString());
+        return evaluateMatch(job, candidateText.toString(), cvText);
     }
 
     private String extractPdfText(byte[] pdfBytes) {
@@ -137,15 +143,46 @@ public class AiMatchingService {
         }
     }
 
-    private ResumeMatchResult evaluateMatch(Job job, String candidateText) {
+    private ResumeMatchResult evaluateMatch(Job job, String candidateText, String rawCvText) {
+        String email = extractEmail(rawCvText);
+        String phone = extractPhone(rawCvText);
+
+        ResumeMatchResult result;
         if (geminiApiKey != null && !geminiApiKey.isBlank()) {
             try {
-                return callGeminiAi(job, candidateText);
+                result = callGeminiAi(job, candidateText);
+                result.setExtractedEmail(email);
+                result.setExtractedPhone(phone);
+                return result;
             } catch (Exception e) {
                 log.warn("Gemini AI call failed, falling back to built-in NLP engine: {}", e.getMessage());
             }
         }
-        return runLocalNlpMatcher(job, candidateText);
+        result = runLocalNlpMatcher(job, candidateText);
+        result.setExtractedEmail(email);
+        result.setExtractedPhone(phone);
+        return result;
+    }
+
+    private String extractEmail(String text) {
+        if (text == null || text.isBlank()) return null;
+        Pattern p = Pattern.compile("[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}");
+        Matcher m = p.matcher(text);
+        return m.find() ? m.group() : null;
+    }
+
+    private String extractPhone(String text) {
+        if (text == null || text.isBlank()) return null;
+        Pattern p = Pattern.compile("(?:\\+?\\d{1,3}[\\s.\\-]?)?(?:\\(?\\d{2,4}\\)?[\\s.\\-]?)?\\d{2,4}[\\s.\\-]?\\d{2,4}[\\s.\\-]?\\d{2,4}");
+        Matcher m = p.matcher(text);
+        while (m.find()) {
+            String candidate = m.group().trim();
+            String digitsOnly = candidate.replaceAll("\\D", "");
+            if (digitsOnly.length() >= 8 && digitsOnly.length() <= 15) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private ResumeMatchResult callGeminiAi(Job job, String candidateText) throws Exception {

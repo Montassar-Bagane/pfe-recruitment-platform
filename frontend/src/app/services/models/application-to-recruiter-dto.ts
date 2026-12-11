@@ -2,6 +2,7 @@
 /* eslint-disable */
 export interface ApplicationToRecruiterDto {
   cv?: string;
+  coverLetter?: string;
   description?: string;
   email?: string;
   firstname?: string;

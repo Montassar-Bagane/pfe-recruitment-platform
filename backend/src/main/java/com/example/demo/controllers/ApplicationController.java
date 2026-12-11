@@ -30,17 +30,23 @@ public class ApplicationController
 	ApplicationService applicationServ;
 	
 	@PostMapping(value="/addApplication/{idcandidate}/{idjob}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public Application addApplication(@RequestParam("description") String description, 
-									  @RequestParam("file") MultipartFile cv, 
+	public Application addApplication(@RequestParam(value = "description", required = false) String description, 
+									  @RequestParam("file") MultipartFile cv,
+									  @RequestParam(value = "coverLetter", required = false) MultipartFile coverLetter,
 									  @PathVariable Long idcandidate, 
 									  @PathVariable Long idjob) throws IOException 
 	{
-	    return applicationServ.addApplication(description, cv, idcandidate, idjob);
+	    return applicationServ.addApplication(description, cv, coverLetter, idcandidate, idjob);
 	}
 	
 	@GetMapping(value="/getCV/{id}", produces = MediaType.APPLICATION_PDF_VALUE)
 	public byte[] getCV(@PathVariable Long id) throws IOException {
 		return applicationServ.getCV(id);
+	}
+
+	@GetMapping(value="/getCoverLetter/{id}", produces = MediaType.APPLICATION_PDF_VALUE)
+	public byte[] getCoverLetter(@PathVariable Long id) throws IOException {
+		return applicationServ.getCoverLetter(id);
 	}
 	
 	@GetMapping("/getAllApplications")

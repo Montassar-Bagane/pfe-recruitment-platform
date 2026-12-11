@@ -86,16 +86,24 @@
 
     <form nz-form (ngSubmit)="submitApplication()" nzLayout="vertical">
       <nz-form-item>
-        <nz-form-label [nzFor]="'message'" nzRequired>Cover Letter</nz-form-label>
+        <nz-form-label [nzFor]="'coverLetter'" nzRequired>
+          Upload Cover Letter <span class="pdf-hint">(PDF only, max 10MB)</span>
+        </nz-form-label>
         <nz-form-control>
-          <textarea
-            nz-input
-            id="message"
-            [(ngModel)]="message"
-            name="message"
-            rows="4"
-            placeholder="Introduce yourself and explain why you're a great fit (min 10 characters)..."
-            required></textarea>
+          <div class="file-upload" *ngIf="uploadedCoverLetter === null">
+            <label for="coverLetter" class="file-upload-label">
+              <i nz-icon nzType="cloud-upload" class="upload-icon"></i>
+              <span>Click to select PDF Cover Letter</span>
+            </label>
+            <input type="file" accept="application/pdf" id="coverLetter" (change)="onCoverLetterChange($event)" style="display: none;" />
+          </div>
+          <div *ngIf="uploadedCoverLetter !== null" class="uploaded-file-card">
+            <i nz-icon nzType="file-pdf" nzTheme="twotone" class="pdf-icon"></i>
+            <span class="file-name">{{ uploadedCoverLetter.name }}</span>
+            <button type="button" nz-button nzType="text" nzDanger (click)="cancelCoverLetterSelection()">
+              <i nz-icon nzType="delete"></i>
+            </button>
+          </div>
         </nz-form-control>
       </nz-form-item>
 
@@ -142,6 +150,10 @@
               <span class="ai-fit-level">{{ aiResult.matchLevel }}</span>
             </div>
             <p class="ai-fit-summary">{{ aiResult.summary }}</p>
+            <div *ngIf="aiResult.extractedEmail || aiResult.extractedPhone" style="font-size: 12px; color: #334155; margin-bottom: 8px;">
+              <div *ngIf="aiResult.extractedEmail"><strong>CV Email:</strong> {{ aiResult.extractedEmail }}</div>
+              <div *ngIf="aiResult.extractedPhone"><strong>CV Phone:</strong> {{ aiResult.extractedPhone }}</div>
+            </div>
             <div class="ai-fit-pills" *ngIf="aiResult.matchedSkills?.length">
               <span class="fit-pill matched" *ngFor="let s of aiResult.matchedSkills">{{ s }}</span>
             </div>

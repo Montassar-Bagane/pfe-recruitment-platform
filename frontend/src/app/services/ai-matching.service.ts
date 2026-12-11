@@ -10,6 +10,8 @@ export interface ResumeMatchResult {
   missingSkills: string[];
   summary: string;
   engine: string;
+  extractedEmail?: string;
+  extractedPhone?: string;
 }
 
 @Injectable({
@@ -30,5 +32,19 @@ export class AiMatchingService {
       formData.append('description', description);
     }
     return this.http.post<ResumeMatchResult>(`${this.config.rootUrl}/api/ai/matchJob/${jobId}`, formData);
+  }
+
+  submitApplicationWithPdfs(candidateId: number, jobId: number, cvFile: File, coverLetterFile: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', cvFile);
+    formData.append('coverLetter', coverLetterFile);
+    formData.append('description', 'PDF Cover Letter attached');
+    return this.http.post(`${this.config.rootUrl}/api/applications/addApplication/${candidateId}/${jobId}`, formData);
+  }
+
+  getCoverLetterPdf(applicationId: number): Observable<Blob> {
+    return this.http.get(`${this.config.rootUrl}/api/applications/getCoverLetter/${applicationId}`, {
+      responseType: 'blob'
+    });
   }
 }

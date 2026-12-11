@@ -44,17 +44,25 @@ public class ApplicationService
 	@Value("${application.upload.cv-dir:uploads/cv}")
 	private String cvUploadDir;
 
-	public Application addApplication(String description, MultipartFile cv, Long idcandidate, Long idjob) throws IOException 
+	public Application addApplication(String description, MultipartFile cv, MultipartFile coverLetter, Long idcandidate, Long idjob) throws IOException 
 	{
-		if (description == null || description.trim().length() < 10) {
-			throw new IllegalArgumentException("Cover letter / description must be at least 10 characters.");
-		}
 		if (cv == null || cv.isEmpty()) {
 			throw new IllegalArgumentException("A PDF resume (CV) file is required.");
 		}
-		String originalFilename = cv.getOriginalFilename();
-		if (originalFilename == null || !originalFilename.toLowerCase().endsWith(".pdf")) {
+		String cvFilename = cv.getOriginalFilename();
+		if (cvFilename == null || !cvFilename.toLowerCase().endsWith(".pdf")) {
 			throw new IllegalArgumentException("Only PDF files are accepted for resumes.");
+		}
+
+		boolean hasCoverLetterFile = coverLetter != null && !coverLetter.isEmpty();
+		if (!hasCoverLetterFile && (description == null || description.trim().length() < 10)) {
+			throw new IllegalArgumentException("Please upload a PDF cover letter.");
+		}
+		if (hasCoverLetterFile) {
+			String clFilename = coverLetter.getOriginalFilename();
+			if (clFilename == null || !clFilename.toLowerCase().endsWith(".pdf")) {
+				throw new IllegalArgumentException("Only PDF files are accepted for cover letters.");
+			}
 		}
 
 		Optional<User> user = userRep.findById(idcandidate);
@@ -64,7 +72,7 @@ public class ApplicationService
 		Application application2 = new Application();
 		application2.setCandidate(candidate);
 		application2.setJob(job);
-		application2.setDescription(description);
+		application2.setDescription(description != null ? description.trim() : "PDF Cover Letter attached");
 		
 		Application savedApplication = applicationRep.save(application2);
 		
@@ -78,23 +86,33 @@ public class ApplicationService
 		String fileName = savedApplication.getId() + "_" + cleanFirst + "-" + cleanLast + ".pdf";
 		Path filePath = path.resolve(fileName);
 		Files.copy(cv.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-		
 		savedApplication.setCv(filePath.toUri().toString());
+
+		if (hasCoverLetterFile) {
+			String clFileName = savedApplication.getId() + "_" + cleanFirst + "-" + cleanLast + "_cover_letter.pdf";
+			Path clPath = path.resolve(clFileName);
+			Files.copy(coverLetter.getInputStream(), clPath, StandardCopyOption.REPLACE_EXISTING);
+			savedApplication.setCoverLetter(clPath.toUri().toString());
+		}
+
 		return applicationRep.save(savedApplication);
 	}
 	
 	public byte[] getCV(Long id) throws IOException {
 		Application application = applicationRep.findById(id).orElseThrow(() -> new IllegalArgumentException("Application not found with id: " + id));
-		String filePath = application.getCv();
-		if (filePath == null) {
+		return readPdfBytes(application.getCv());
+	}
+
+	public byte[] getCoverLetter(Long id) throws IOException {
+		Application application = applicationRep.findById(id).orElseThrow(() -> new IllegalArgumentException("Application not found with id: " + id));
+		return readPdfBytes(application.getCoverLetter());
+	}
+
+	private byte[] readPdfBytes(String filePath) throws IOException {
+		if (filePath == null || filePath.isBlank()) {
 			return new byte[0];
 		}
-		Path path;
-		if (filePath.startsWith("file:")) {
-			path = Path.of(URI.create(filePath));
-		} else {
-			path = Paths.get(filePath);
-		}
+		Path path = filePath.startsWith("file:") ? Path.of(URI.create(filePath)) : Paths.get(filePath);
 		if (!Files.exists(path)) {
 			return new byte[0];
 		}
@@ -150,6 +168,7 @@ public class ApplicationService
         dto.setDescription(application.getDescription());
         dto.setStatus(application.getStatus());
         dto.setCv(application.getCv());
+        dto.setCoverLetter(application.getCoverLetter());
         return dto;
     }
 	

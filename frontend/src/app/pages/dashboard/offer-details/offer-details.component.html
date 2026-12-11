@@ -16,49 +16,62 @@
   <h2>Applicant Pipeline ({{ listSbmits.length }})</h2>
 </div>
 
-<nz-table [nzBordered]="true" [nzData]="listSbmits" [nzScroll]="{ x: '1220px' }" #middleTable nzSize="middle">
-  <thead>
-    <tr>
-      <th nzWidth="140px">Candidate</th>
-      <th nzWidth="190px">Email</th>
-      <th nzWidth="130px">Phone</th>
-      <th nzWidth="220px">Cover Letter</th>
-      <th nzWidth="130px">Status</th>
-      <th nzWidth="100px">CV</th>
-      <th nzWidth="140px">AI Match</th>
-      <th nzWidth="170px">Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let list of listSbmits">
-      <td><strong>{{ list.firstname }} {{ list.lastname }}</strong></td>
-      <td class="break-cell">{{ list.email }}</td>
-      <td>{{ list.phone }}</td>
-      <td class="break-cell">{{ list.description }}</td>
-      <td>
-        <nz-alert *ngIf="list.status === 'ACCEPTED'" nzType="success" nzMessage="Accepted"></nz-alert>
-        <nz-alert *ngIf="list.status === 'IN_PROCESS'" nzType="info" nzMessage="In Process"></nz-alert>
-        <nz-alert *ngIf="list.status === 'REFUSED'" nzType="error" nzMessage="Refused"></nz-alert>
-      </td>
-      <td>
-        <a nz-button nzType="link" [routerLink]="['/dashboard/cv-details', list.id]" class="nowrap-btn">
-          <i nz-icon nzType="file-pdf"></i> View CV
-        </a>
-      </td>
-      <td>
-        <button nz-button nzType="default" nzSize="small" class="ai-btn nowrap-btn" (click)="analyzeCandidate(list)">
-          <i nz-icon nzType="thunderbolt"></i> Analyze CV
-        </button>
-      </td>
-      <td>
-        <div class="action-btns">
-          <button nz-button nzType="primary" nzSize="small" (click)="showConfirm(list.id!)">Accept</button>
-          <button nz-button nzType="primary" nzSize="small" (click)="showConfirm1(list.id!)" nzDanger>Refuse</button>
-        </div>
-      </td>
-    </tr>
-  </tbody>
-</nz-table>
+<div class="table-responsive">
+  <nz-table [nzBordered]="true" [nzData]="listSbmits" #middleTable nzSize="middle">
+    <thead>
+      <tr>
+        <th>Candidate</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Cover Letter</th>
+        <th>Status</th>
+        <th>CV</th>
+        <th>AI Match</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let list of listSbmits">
+        <td class="nowrap-cell"><strong>{{ list.firstname }} {{ list.lastname }}</strong></td>
+        <td class="break-cell">{{ list.email }}</td>
+        <td class="nowrap-cell">{{ list.phone }}</td>
+        <td class="nowrap-cell">
+          <a *ngIf="list.coverLetter; else textCoverLetter"
+             nz-button nzType="link"
+             [routerLink]="['/dashboard/cv-details', list.id]"
+             [queryParams]="{ type: 'cover-letter' }"
+             class="nowrap-btn">
+            <i nz-icon nzType="file-pdf"></i> View Cover Letter
+          </a>
+          <ng-template #textCoverLetter>
+            <span class="break-cell">{{ list.description }}</span>
+          </ng-template>
+        </td>
+        <td class="nowrap-cell">
+          <nz-alert *ngIf="list.status === 'ACCEPTED'" nzType="success" nzMessage="Accepted"></nz-alert>
+          <nz-alert *ngIf="list.status === 'IN_PROCESS'" nzType="info" nzMessage="In Process"></nz-alert>
+          <nz-alert *ngIf="list.status === 'REFUSED'" nzType="error" nzMessage="Refused"></nz-alert>
+        </td>
+        <td class="nowrap-cell">
+          <a nz-button nzType="link" [routerLink]="['/dashboard/cv-details', list.id]" class="nowrap-btn">
+            <i nz-icon nzType="file-pdf"></i> View CV
+          </a>
+        </td>
+        <td class="nowrap-cell">
+          <button nz-button nzType="default" nzSize="small" class="ai-btn nowrap-btn" (click)="analyzeCandidate(list)">
+            <i nz-icon nzType="thunderbolt"></i> Analyze CV
+          </button>
+        </td>
+        <td class="nowrap-cell">
+          <div class="action-btns">
+            <button nz-button nzType="primary" nzSize="small" (click)="showConfirm(list.id!)">Accept</button>
+            <button nz-button nzType="primary" nzSize="small" (click)="showConfirm1(list.id!)" nzDanger>Refuse</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
 
 <nz-modal
   [(nzVisible)]="aiModalVisible"
@@ -85,6 +98,15 @@
         <div class="score-meta">
           <h3>{{ aiResult.matchLevel }}</h3>
           <span class="engine-badge">Powered by {{ aiResult.engine }}</span>
+        </div>
+      </div>
+
+      <div class="contact-box" *ngIf="aiResult.extractedEmail || aiResult.extractedPhone">
+        <div *ngIf="aiResult.extractedEmail">
+          <i nz-icon nzType="mail"></i> <strong>CV Email:</strong> {{ aiResult.extractedEmail }}
+        </div>
+        <div *ngIf="aiResult.extractedPhone">
+          <i nz-icon nzType="phone"></i> <strong>CV Phone:</strong> {{ aiResult.extractedPhone }}
         </div>
       </div>
 

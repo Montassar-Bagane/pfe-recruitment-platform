@@ -29,4 +29,6 @@ public class ApplicationToRecruiterDto
 	private Status status;
 	
 	private String cv;
+
+	private String coverLetter;
 }

@@ -38,6 +38,8 @@ public class Application
 	private String description;
 	
 	private String cv;
+
+	private String coverLetter;
 	
 	@Enumerated(EnumType.STRING)
 	private Status status=Status.IN_PROCESS;

@@ -62,6 +62,15 @@
   margin: 0;
 }
 
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.nowrap-cell {
+  white-space: nowrap;
+}
+
 .action-btns {
   display: flex;
   align-items: center;
@@ -76,6 +85,19 @@
 .break-cell {
   word-break: break-word;
   overflow-wrap: anywhere;
+}
+
+.contact-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: #1e293b;
 }
 
 .ai-btn {

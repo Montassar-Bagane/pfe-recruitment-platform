@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { AddApplication$Params } from 'src/app/services/fn/application-controller/add-application';
 import { Job } from 'src/app/services/models';
-import { ApplicationControllerService, JobControllerService } from 'src/app/services/services';
+import { JobControllerService } from 'src/app/services/services';
 import { AiMatchingService, ResumeMatchResult } from 'src/app/services/ai-matching.service';
 
 @Component({
@@ -15,8 +14,8 @@ export class OfferComponent implements OnInit {
   jobListings: Job[] = [];
   drawerVisible = false;
   selectedJob: any;
-  message: string = '';
   uploadedCV: File | null = null;
+  uploadedCoverLetter: File | null = null;
   formError: string = '';
   formSuccess: string = '';
   isSubmitting = false;
@@ -25,7 +24,6 @@ export class OfferComponent implements OnInit {
 
   constructor(
     private jobService: JobControllerService,
-    private applicationService: ApplicationControllerService,
     private aiMatchingService: AiMatchingService
   ) {}
 
@@ -38,6 +36,10 @@ export class OfferComponent implements OnInit {
   cancelFileSelection(): void {
     this.uploadedCV = null;
     this.aiResult = null;
+  }
+
+  cancelCoverLetterSelection(): void {
+    this.uploadedCoverLetter = null;
   }
 
   openDrawer(job: any): void {
@@ -55,6 +57,37 @@ export class OfferComponent implements OnInit {
     this.aiResult = null;
   }
 
+  onFileChange(event: any): void {
+    const file = this.validatePdfFile(event, 'CV');
+    if (file) {
+      this.uploadedCV = file;
+    }
+  }
+
+  onCoverLetterChange(event: any): void {
+    const file = this.validatePdfFile(event, 'Cover Letter');
+    if (file) {
+      this.uploadedCoverLetter = file;
+    }
+  }
+
+  private validatePdfFile(event: any, label: string): File | null {
+    this.formError = '';
+    const file: File = event.target.files?.[0];
+    if (!file) {
+      return null;
+    }
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      this.formError = `Only PDF files are accepted for your ${label}.`;
+      return null;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      this.formError = `${label} file size must not exceed 10 MB.`;
+      return null;
+    }
+    return file;
+  }
+
   checkAiFit(): void {
     if (!this.uploadedCV || !this.selectedJob?.id) {
       this.formError = 'Please upload your PDF resume first to run AI Fit Check.';
@@ -63,7 +96,7 @@ export class OfferComponent implements OnInit {
     this.formError = '';
     this.aiLoading = true;
     this.aiResult = null;
-    this.aiMatchingService.matchUploadedCvToJob(this.selectedJob.id, this.uploadedCV, this.message).subscribe({
+    this.aiMatchingService.matchUploadedCvToJob(this.selectedJob.id, this.uploadedCV).subscribe({
       next: (res) => {
         this.aiLoading = false;
         this.aiResult = res;
@@ -75,53 +108,32 @@ export class OfferComponent implements OnInit {
     });
   }
 
-  onFileChange(event: any): void {
-    this.formError = '';
-    const file: File = event.target.files?.[0];
-    if (!file) {
-      return;
-    }
-    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      this.formError = 'Only PDF files are accepted for your CV.';
-      this.uploadedCV = null;
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      this.formError = 'CV file size must not exceed 10 MB.';
-      this.uploadedCV = null;
-      return;
-    }
-    this.uploadedCV = file;
-  }
-
   submitApplication(): void {
     this.formError = '';
     this.formSuccess = '';
 
-    if (!this.message || this.message.trim().length < 10) {
-      this.formError = 'Please write a cover letter of at least 10 characters.';
+    if (!this.uploadedCoverLetter) {
+      this.formError = 'Please upload your Cover Letter (PDF format).';
       return;
     }
     if (!this.uploadedCV) {
-      this.formError = 'Please upload your CV (PDF format).';
+      this.formError = 'Please upload your Resume / CV (PDF format).';
       return;
     }
 
     this.isSubmitting = true;
-    const requestBody: AddApplication$Params = {
-      description: this.message.trim(),
-      idcandidate: localStorage.getItem('id') as unknown as number,
-      idjob: this.selectedJob.id,
-      body: {
-        file: this.uploadedCV as File
-      }
-    };
+    const candidateId = Number(localStorage.getItem('id'));
 
-    this.applicationService.addApplication(requestBody).subscribe({
+    this.aiMatchingService.submitApplicationWithPdfs(
+      candidateId,
+      this.selectedJob.id,
+      this.uploadedCV,
+      this.uploadedCoverLetter
+    ).subscribe({
       next: () => {
         this.isSubmitting = false;
-        this.message = '';
         this.uploadedCV = null;
+        this.uploadedCoverLetter = null;
         this.formSuccess = 'Application submitted successfully!';
         setTimeout(() => {
           this.closeDrawer();
@@ -130,7 +142,7 @@ export class OfferComponent implements OnInit {
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.formError = err?.error?.message || 'Failed to submit application. Please check your CV and cover letter.';
+        this.formError = err?.error?.message || 'Failed to submit application. Please check your PDF files.';
       }
     });
   }

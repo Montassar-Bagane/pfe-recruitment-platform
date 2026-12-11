@@ -18,4 +18,6 @@ public class ResumeMatchResult {
     private List<String> missingSkills;
     private String summary;
     private String engine;
+    private String extractedEmail;
+    private String extractedPhone;
 }
