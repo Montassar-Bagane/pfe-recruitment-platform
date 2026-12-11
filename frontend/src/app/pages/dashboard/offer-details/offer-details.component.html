@@ -23,10 +23,10 @@
         <th>Candidate</th>
         <th>Email</th>
         <th>Phone</th>
-        <th>Cover Letter</th>
-        <th>Status</th>
         <th>CV</th>
+        <th>Cover Letter</th>
         <th>AI Match</th>
+        <th>Status</th>
         <th>Action</th>
       </tr>
     </thead>
@@ -35,6 +35,11 @@
         <td class="nowrap-cell"><strong>{{ list.firstname }} {{ list.lastname }}</strong></td>
         <td class="break-cell">{{ list.email }}</td>
         <td class="nowrap-cell">{{ list.phone }}</td>
+        <td class="nowrap-cell">
+          <a nz-button nzType="link" [routerLink]="['/dashboard/cv-details', list.id]" class="nowrap-btn">
+            <i nz-icon nzType="file-pdf"></i> View CV
+          </a>
+        </td>
         <td class="nowrap-cell">
           <a *ngIf="list.coverLetter; else textCoverLetter"
              nz-button nzType="link"
@@ -48,19 +53,14 @@
           </ng-template>
         </td>
         <td class="nowrap-cell">
-          <nz-alert *ngIf="list.status === 'ACCEPTED'" nzType="success" nzMessage="Accepted"></nz-alert>
-          <nz-alert *ngIf="list.status === 'IN_PROCESS'" nzType="info" nzMessage="In Process"></nz-alert>
-          <nz-alert *ngIf="list.status === 'REFUSED'" nzType="error" nzMessage="Refused"></nz-alert>
-        </td>
-        <td class="nowrap-cell">
-          <a nz-button nzType="link" [routerLink]="['/dashboard/cv-details', list.id]" class="nowrap-btn">
-            <i nz-icon nzType="file-pdf"></i> View CV
-          </a>
-        </td>
-        <td class="nowrap-cell">
           <button nz-button nzType="default" nzSize="small" class="ai-btn nowrap-btn" (click)="analyzeCandidate(list)">
             <i nz-icon nzType="thunderbolt"></i> Analyze CV
           </button>
+        </td>
+        <td class="nowrap-cell">
+          <nz-alert *ngIf="list.status === 'ACCEPTED'" nzType="success" nzMessage="Accepted"></nz-alert>
+          <nz-alert *ngIf="list.status === 'IN_PROCESS'" nzType="info" nzMessage="In Process"></nz-alert>
+          <nz-alert *ngIf="list.status === 'REFUSED'" nzType="error" nzMessage="Refused"></nz-alert>
         </td>
         <td class="nowrap-cell">
           <div class="action-btns">

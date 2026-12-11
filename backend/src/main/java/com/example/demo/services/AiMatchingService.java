@@ -130,7 +130,7 @@ public class AiMatchingService {
         return evaluateMatch(job, candidateText.toString(), cvText);
     }
 
-    private String extractPdfText(byte[] pdfBytes) {
+    public static String extractPdfText(byte[] pdfBytes) {
         if (pdfBytes == null || pdfBytes.length == 0) {
             return "";
         }
@@ -164,14 +164,41 @@ public class AiMatchingService {
         return result;
     }
 
-    private String extractEmail(String text) {
+    public static String extractName(String text) {
+        if (text == null || text.isBlank()) return null;
+        String[] lines = text.split("\\r?\\n");
+        int checked = 0;
+        for (String rawLine : lines) {
+            String line = rawLine.trim().replaceAll("\\s+", " ");
+            if (line.isEmpty()) continue;
+            checked++;
+            if (checked > 12) break;
+
+            String lower = line.toLowerCase(Locale.ROOT);
+            if (line.contains("@") || line.matches(".*\\d.*") || lower.contains("http") || lower.contains("linkedin") || lower.contains("github")) {
+                continue;
+            }
+            if (lower.equals("resume") || lower.equals("cv") || lower.equals("curriculum vitae")
+                    || lower.contains("profile") || lower.contains("summary") || lower.contains("contact")
+                    || lower.contains("experience") || lower.contains("education") || lower.contains("skills")) {
+                continue;
+            }
+            String[] words = line.split(" ");
+            if (words.length >= 2 && words.length <= 4 && line.matches("^[\\p{L} .'-]+$") && line.length() <= 45) {
+                return line;
+            }
+        }
+        return null;
+    }
+
+    public static String extractEmail(String text) {
         if (text == null || text.isBlank()) return null;
         Pattern p = Pattern.compile("[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}");
         Matcher m = p.matcher(text);
         return m.find() ? m.group() : null;
     }
 
-    private String extractPhone(String text) {
+    public static String extractPhone(String text) {
         if (text == null || text.isBlank()) return null;
         Pattern p = Pattern.compile("(?:\\+?\\d{1,3}[\\s.\\-]?)?(?:\\(?\\d{2,4}\\)?[\\s.\\-]?)?\\d{2,4}[\\s.\\-]?\\d{2,4}[\\s.\\-]?\\d{2,4}");
         Matcher m = p.matcher(text);

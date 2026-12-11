@@ -40,6 +40,12 @@ public class Application
 	private String cv;
 
 	private String coverLetter;
+
+	private String extractedName;
+
+	private String extractedEmail;
+
+	private String extractedPhone;
 	
 	@Enumerated(EnumType.STRING)
 	private Status status=Status.IN_PROCESS;

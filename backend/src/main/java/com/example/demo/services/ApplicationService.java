@@ -85,8 +85,14 @@ public class ApplicationService
 		String cleanLast = candidate.getLastname() != null ? candidate.getLastname().replaceAll("[^a-zA-Z0-9]", "") : "";
 		String fileName = savedApplication.getId() + "_" + cleanFirst + "-" + cleanLast + ".pdf";
 		Path filePath = path.resolve(fileName);
-		Files.copy(cv.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+		byte[] cvBytes = cv.getBytes();
+		Files.write(filePath, cvBytes);
 		savedApplication.setCv(filePath.toUri().toString());
+
+		String cvText = AiMatchingService.extractPdfText(cvBytes);
+		savedApplication.setExtractedName(AiMatchingService.extractName(cvText));
+		savedApplication.setExtractedEmail(AiMatchingService.extractEmail(cvText));
+		savedApplication.setExtractedPhone(AiMatchingService.extractPhone(cvText));
 
 		if (hasCoverLetterFile) {
 			String clFileName = savedApplication.getId() + "_" + cleanFirst + "-" + cleanLast + "_cover_letter.pdf";
@@ -157,12 +163,37 @@ public class ApplicationService
 	
 	private ApplicationToRecruiterDto convertToDTO2(Application application) 
 	{
+		if (application.getExtractedName() == null && application.getExtractedEmail() == null && application.getExtractedPhone() == null) {
+			try {
+				byte[] cvBytes = readPdfBytes(application.getCv());
+				if (cvBytes.length > 0) {
+					String cvText = AiMatchingService.extractPdfText(cvBytes);
+					application.setExtractedName(AiMatchingService.extractName(cvText));
+					application.setExtractedEmail(AiMatchingService.extractEmail(cvText));
+					application.setExtractedPhone(AiMatchingService.extractPhone(cvText));
+					applicationRep.save(application);
+				}
+			} catch (IOException ignored) {
+			}
+		}
+
 		ApplicationToRecruiterDto dto = new ApplicationToRecruiterDto();
         dto.setId(application.getId());
-        if (application.getCandidate() != null) {
+        if (application.getExtractedName() != null && !application.getExtractedName().isBlank()) {
+            dto.setFirstname(application.getExtractedName());
+            dto.setLastname("");
+        } else if (application.getCandidate() != null) {
             dto.setFirstname(application.getCandidate().getFirstname());
             dto.setLastname(application.getCandidate().getLastname());
+        }
+        if (application.getExtractedEmail() != null && !application.getExtractedEmail().isBlank()) {
+            dto.setEmail(application.getExtractedEmail());
+        } else if (application.getCandidate() != null) {
             dto.setEmail(application.getCandidate().getEmail());
+        }
+        if (application.getExtractedPhone() != null && !application.getExtractedPhone().isBlank()) {
+            dto.setPhone(application.getExtractedPhone());
+        } else if (application.getCandidate() != null) {
             dto.setPhone(application.getCandidate().getPhone());
         }
         dto.setDescription(application.getDescription());
