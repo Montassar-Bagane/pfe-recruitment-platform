@@ -179,10 +179,7 @@ public class ApplicationService
 
 		ApplicationToRecruiterDto dto = new ApplicationToRecruiterDto();
         dto.setId(application.getId());
-        if (application.getExtractedName() != null && !application.getExtractedName().isBlank()) {
-            dto.setFirstname(application.getExtractedName());
-            dto.setLastname("");
-        } else if (application.getCandidate() != null) {
+        if (application.getCandidate() != null) {
             dto.setFirstname(application.getCandidate().getFirstname());
             dto.setLastname(application.getCandidate().getLastname());
         }
